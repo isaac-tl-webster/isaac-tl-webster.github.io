@@ -74,6 +74,31 @@
     </defs>
   </svg>
 
+<symbol id="grapes" viewBox="0 0 100 100">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="120" height="120" aria-hidden="true">
+  <!-- stem -->
+  <path d="M52 36C52 26 56 18 64 12" stroke="#5a4632" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <!-- tendril -->
+  <path d="M64 12C72 8 82 12 80 20C78 26 70 25 71 20C72 17 76 17 76 20" stroke="#6b8f5e" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- leaf -->
+  <g transform="translate(-4 2)">
+    <path d="M56 30C48 30 40 26 38 20C32 22 26 18 26 10C32 12 34 8 32 2C40 4 44 8 46 14C48 8 54 6 60 8C58 14 62 18 68 18C64 24 62 28 56 30Z" fill="#6b8f5e"/>
+    <path d="M52 28C46 22 40 16 36 10" stroke="#f6f4ea" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  </g>
+  <!-- grapes -->
+  <g fill="#6a4c93">
+    <circle cx="32" cy="44" r="8"/><circle cx="48" cy="44" r="8"/><circle cx="64" cy="44" r="8"/>
+    <circle cx="40" cy="58" r="8"/><circle cx="56" cy="58" r="8"/>
+    <circle cx="48" cy="72" r="8"/>
+  </g>
+  <!-- highlights -->
+  <g fill="#fff" opacity=".35">
+    <circle cx="29" cy="41" r="2"/><circle cx="45" cy="41" r="2"/><circle cx="61" cy="41" r="2"/>
+    <circle cx="37" cy="55" r="2"/><circle cx="53" cy="55" r="2"/><circle cx="45" cy="69" r="2"/>
+  </g>
+</svg>
+</symbol>
+  
   <header class="nav-wrap">
     <nav class="nav" aria-label="Main">
       <a class="brand" href="#top"><svg class="icon"><use href="#leaf"/></svg> Isaac Webster</a>
@@ -174,7 +199,7 @@
           <button class="car-btn prev" type="button" aria-label="Previous">‹</button>
           <div class="car-track" tabindex="0">
              <a class="link-box" href="almeida-lab.html">
-              <span class="lb-icon"><svg><use href="#leaf"/></svg></span>
+              <span class="lb-icon"><svg><use href="#grapes"/></svg></span>
               <span class="lb-text">
                 <strong>Almeida Lab</strong>
                 <span>[One line about your work in the Almeida Lab.]</span>
