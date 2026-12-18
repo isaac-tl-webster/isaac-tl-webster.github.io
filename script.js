@@ -55,45 +55,99 @@ if ("IntersectionObserver" in window) {
   sections.forEach((s) => spy.observe(s));
 }
 
-// Easter egg: click the ladybug and it crawls around the photo, then returns home
+// Easter egg: click the ladybug and it crawls around the edge of the photo, then returns home
 const bug = document.querySelector(".ladybug");
 if (bug) {
   let crawling = false;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Points along the photo's outline. Must match the .portrait border-radius in style.css:
+  // 62% 38% 55% 45% / 50% 58% 42% 50%  (horizontal radii / vertical radii: TL TR BR BL)
+  const outline = (w, h) => {
+    const tl = [0.62 * w, 0.50 * h], tr = [0.38 * w, 0.58 * h];
+    const br = [0.55 * w, 0.42 * h], bl = [0.45 * w, 0.50 * h];
+    const pts = [];
+    const arc = (cx, cy, rx, ry, a0, a1) => {
+      for (let i = 0; i <= 60; i++) {
+        const a = ((a0 + ((a1 - a0) * i) / 60) * Math.PI) / 180;
+        pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+      }
+    };
+    arc(tl[0], tl[1], tl[0], tl[1], 180, 270);             // top-left corner
+    arc(w - tr[0], tr[1], tr[0], tr[1], 270, 360);         // top-right corner
+    arc(w - br[0], h - br[1], br[0], br[1], 0, 90);        // bottom-right corner
+    arc(bl[0], h - bl[1], bl[0], bl[1], 90, 180);          // bottom-left corner
+    return pts;
+  };
+
+  // Resample a path so the points are evenly spaced (constant walking speed)
+  const resample = (pts, n) => {
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) {
+      cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    }
+    const total = cum[cum.length - 1];
+    const out = [];
+    let j = 1;
+    for (let i = 0; i < n; i++) {
+      const d = (total * i) / n;
+      while (j < cum.length - 1 && cum[j] < d) j++;
+      const t = (d - cum[j - 1]) / (cum[j] - cum[j - 1] || 1);
+      out.push([
+        pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * t,
+        pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * t,
+      ]);
+    }
+    return out;
+  };
+
   const crawl = () => {
     if (crawling || !bug.animate) return;
     crawling = true;
-    let keyframes;
+    let keyframes, duration;
+
     if (reduced) {
       // gentle wiggle only, for people who prefer less motion
+      duration = 600;
       keyframes = [
         { transform: "rotate(0deg)" }, { transform: "rotate(-14deg)" },
         { transform: "rotate(12deg)" }, { transform: "rotate(0deg)" },
       ];
     } else {
-      // walk up the right side, left across the top, down the left side, and back along the bottom
-      const legs = [
-        { dx: 0, dy: -230, a: 0 },
-        { dx: -250, dy: 0, a: -90 },
-        { dx: 0, dy: 230, a: -180 },
-        { dx: 250, dy: 0, a: -270 },
-      ];
-      let x = 0, y = 0;
-      keyframes = [{ transform: "translate(0px, 0px) rotate(0deg)" }];
-      legs.forEach((leg) => {
-        const steps = 12;
-        for (let j = 1; j <= steps; j++) {
-          const px = x + (leg.dx * j) / steps;
-          const py = y + (leg.dy * j) / steps;
-          const wiggle = j % 2 ? 7 : -7; // little left-right waddle
-          keyframes.push({ transform: `translate(${px}px, ${py}px) rotate(${leg.a + wiggle}deg)` });
-        }
-        x += leg.dx; y += leg.dy;
+      duration = 8000;
+      const portrait = bug.parentElement.querySelector(".portrait");
+      const pr = portrait.getBoundingClientRect();
+      const br = bug.getBoundingClientRect();
+      const rest = [br.left + br.width / 2 - pr.left, br.top + br.height / 2 - pr.top];
+
+      const N = 100;
+      const pts = resample(outline(pr.width, pr.height), N);
+
+      // start the loop at the outline point closest to where the bug is sitting
+      let k = 0, best = Infinity;
+      pts.forEach((p, i) => {
+        const d = Math.hypot(p[0] - rest[0], p[1] - rest[1]);
+        if (d < best) { best = d; k = i; }
       });
-      keyframes.push({ transform: "translate(0px, 0px) rotate(-360deg)" });
+
+      keyframes = [{ transform: "translate(0px, 0px) rotate(0deg)" }];
+      let prev = 0;
+      for (let s = 0; s <= N; s++) {
+        const a = pts[(k + s) % N];
+        const b = pts[(k + s + 1) % N];
+        let ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI + 90; // head points along the path
+        while (ang - prev > 180) ang -= 360;
+        while (ang - prev < -180) ang += 360;
+        prev = ang;
+        const waddle = s % 2 ? 5 : -5;
+        keyframes.push({
+          transform: `translate(${a[0] - rest[0]}px, ${a[1] - rest[1]}px) rotate(${ang + waddle}deg)`,
+        });
+      }
+      keyframes.push({ transform: `translate(0px, 0px) rotate(${Math.round(prev / 360) * 360}deg)` });
     }
-    const anim = bug.animate(keyframes, { duration: reduced ? 600 : 6000, easing: "linear" });
+
+    const anim = bug.animate(keyframes, { duration, easing: "linear" });
     anim.onfinish = anim.oncancel = () => { crawling = false; };
   };
 
