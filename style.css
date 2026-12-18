@@ -123,9 +123,9 @@ p { margin: 0 0 1em; }
   background: linear-gradient(135deg, var(--mist), var(--sage));
   border-radius: 62% 38% 55% 45% / 50% 58% 42% 50%;
   box-shadow: var(--shadow);
-  overflow: hidden;
+  overflow: hidden; position: relative;
 }
-.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .portrait-leaf { width: 64px; height: 64px; color: var(--leaf); }
 .ladybug { position: absolute; width: 44px; height: 44px; right: -6px; bottom: 6px; cursor: pointer; transition: transform .6s ease; }
 .ladybug.crawl:hover { transform: rotate(18deg); }
@@ -310,3 +310,7 @@ p { margin: 0 0 1em; }
   .car-btn { width: 40px; height: 40px; font-size: 1.7rem; }
   .carousel { gap: .3rem; }
 }
+
+/* Ladybug: no box after a mouse click, but keep a visible ring for keyboard users */
+.ladybug:focus:not(:focus-visible) { outline: none; }
+.ladybug:focus-visible { outline: 3px solid var(--honey); outline-offset: 4px; border-radius: 12px; }
